@@ -1,0 +1,685 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>What Would You Like?</title>
+    <link href="https://fonts.googleapis.com/css2?family=Fredoka+One&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --p1-color: #4facfe;
+            --p1-bg: #e0f3ff;
+            --p2-color: #ff0844;
+            --p2-bg: #ffe0e9;
+            --default-font: 'Fredoka One', cursive;
+        }
+
+        * {
+            box-sizing: border-box;
+            user-select: none;
+            font-family: var(--default-font);
+        }
+
+        body {
+            margin: 0;
+            overflow: hidden;
+            background-color: #ffdfba;
+            color: #333;
+        }
+
+        /* --- Start Screen --- */
+        #start-screen {
+            position: absolute;
+            top: 0; left: 0; right: 0; bottom: 0;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            background: linear-gradient(135deg, #ffdfba, #baffc9);
+            z-index: 100;
+        }
+
+        .title {
+            font-size: 5rem;
+            color: #fff;
+            -webkit-text-stroke: 3px #4a2f1d;
+            text-shadow: 6px 6px 0 #4a2f1d, 12px 12px 0 rgba(0,0,0,0.2);
+            text-align: center;
+            margin-bottom: 20px;
+            z-index: 10;
+        }
+
+        .capybara {
+            width: 140px;
+            height: 110px;
+            background: #8e5c3b;
+            border-radius: 45% 55% 45% 45%;
+            position: relative;
+            border: 5px solid #4a2f1d;
+            box-shadow: inset -10px -10px 0 rgba(0,0,0,0.1);
+            margin-bottom: 20px;
+            z-index: 10;
+            animation: bounce 2s infinite alternate;
+        }
+        .capybara::before, .capybara::after {
+            content: ''; position: absolute;
+            width: 25px; height: 25px;
+            background: #6b4329;
+            border-radius: 50%;
+            border: 4px solid #4a2f1d;
+            top: -10px;
+        }
+        .capybara::before { left: 20px; }
+        .capybara::after { right: 40px; }
+        .capy-face {
+            position: absolute; width: 100%; height: 100%;
+        }
+        .capy-eye {
+            position: absolute; width: 12px; height: 12px;
+            background: #000; border-radius: 50%; top: 35px;
+        }
+        .capy-eye.left { left: 35px; }
+        .capy-eye.right { right: 55px; }
+        .capy-nose {
+            position: absolute; width: 20px; height: 14px;
+            background: #4a2f1d; border-radius: 50%;
+            top: 55px; left: 65px;
+        }
+        .capy-blush {
+            position: absolute; width: 15px; height: 10px;
+            background: rgba(255,100,100,0.5); border-radius: 50%;
+            top: 45px;
+        }
+        .capy-blush.left { left: 20px; }
+        .capy-blush.right { right: 40px; }
+
+        .timer-settings {
+            z-index: 10;
+            margin-bottom: 30px;
+            font-size: 2.5rem;
+            color: #fff;
+            -webkit-text-stroke: 2px #4a2f1d;
+            text-shadow: 4px 4px 0 #4a2f1d, 6px 6px 0 rgba(0,0,0,0.2);
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        #timer-input {
+            font-size: 2.5rem;
+            width: 120px;
+            text-align: center;
+            border-radius: 15px;
+            border: 5px solid #4a2f1d;
+            background: #ffcc00;
+            color: #fff;
+            -webkit-text-stroke: 2px #4a2f1d;
+            box-shadow: 0 5px 0 #b38f00;
+            outline: none;
+            pointer-events: auto; 
+            user-select: auto;
+        }
+
+        .menu-buttons {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 20px;
+            z-index: 10;
+            max-width: 900px;
+        }
+
+        .start-btn {
+            padding: 20px 40px;
+            font-size: 2.5rem;
+            background: #ffb347;
+            color: #fff;
+            border: 6px solid #fff;
+            border-radius: 50px;
+            cursor: pointer;
+            box-shadow: 0 10px 0 #cc8400, 0 15px 20px rgba(0,0,0,0.2);
+            transition: transform 0.1s;
+            -webkit-text-stroke: 2px #cc8400;
+        }
+        
+        .start-btn.blue {
+            background: #4facfe;
+            box-shadow: 0 10px 0 #1b73d6, 0 15px 20px rgba(0,0,0,0.2);
+            -webkit-text-stroke: 2px #1b73d6;
+        }
+
+        .start-btn.green {
+            background: #4caf50;
+            box-shadow: 0 10px 0 #2e7d32, 0 15px 20px rgba(0,0,0,0.2);
+            -webkit-text-stroke: 2px #2e7d32;
+        }
+
+        .start-btn:active {
+            transform: translateY(10px);
+            box-shadow: 0 0px 0 transparent, 0 5px 10px rgba(0,0,0,0.2);
+        }
+
+        .floating-bg-food {
+            position: absolute;
+            opacity: 0.7;
+            animation: spin linear infinite;
+            z-index: 1;
+            pointer-events: none;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+        
+        @keyframes bounce {
+            0% { transform: translateY(0); }
+            100% { transform: translateY(-15px); }
+        }
+
+        /* --- Game Layout --- */
+        #game-screen {
+            display: none;
+            width: 100vw;
+            height: 100vh;
+            position: relative;
+        }
+
+        #home-btn {
+            position: absolute;
+            top: 15px;
+            left: 20px;
+            padding: 10px 25px;
+            font-size: 2rem;
+            background: #ffb347;
+            color: #fff;
+            border: 4px solid #fff;
+            border-radius: 25px;
+            cursor: pointer;
+            box-shadow: 0 5px 0 #cc8400;
+            transition: transform 0.1s;
+            -webkit-text-stroke: 1.5px #cc8400;
+            z-index: 100;
+        }
+        #home-btn:active {
+            transform: translateY(5px);
+            box-shadow: 0 0px 0 transparent;
+        }
+
+        #timer-bar {
+            position: absolute;
+            top: 15px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: #fff;
+            padding: 10px 40px;
+            font-size: 2.5rem;
+            border-radius: 30px;
+            border: 5px solid #333;
+            z-index: 50;
+            color: #333;
+            box-shadow: 0 5px 0 #ccc;
+        }
+
+        .split-container {
+            display: flex;
+            width: 100%;
+            height: 100%;
+        }
+
+        .player-side {
+            flex: 1;
+            position: relative;
+            overflow: hidden; 
+        }
+
+        #screen-chef { background-color: var(--p2-bg); border-right: 4px dashed #ccc; }
+        #screen-customer { background-color: var(--p1-bg); }
+        
+        .score-box {
+            position: absolute;
+            top: 15px;
+            font-size: 2.5rem;
+            background: rgba(255,255,255,0.8);
+            padding: 10px 30px;
+            border-radius: 30px;
+            border: 5px solid #333;
+            color: #333;
+            z-index: 20;
+            box-shadow: 0 5px 0 #ccc;
+        }
+        #screen-chef .score-box { right: 160px; left: auto; color: var(--p2-color); }
+        #screen-customer .score-box { left: 160px; right: auto; color: var(--p1-color); }
+
+        .game-ui {
+            width: 100%;
+            height: 100%;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            position: relative;
+        }
+
+        #p1-g1-ui, #p2-g1-ui {
+            justify-content: center;
+            padding-bottom: 80px;
+        }
+
+        .food-display {
+            font-size: 10rem;
+            margin-bottom: 30px; 
+            animation: pulse 1s infinite alternate;
+            background: #fff; 
+            border: 8px solid #ffd700; 
+            border-radius: 50%;
+            width: 250px;
+            height: 250px;
+            display: flex; 
+            align-items: center;
+            justify-content: center; 
+            box-shadow: 0 10px 20px rgba(0,0,0,0.15);
+        }
+
+        @keyframes pulse { 0% { transform: scale(1); } 100% { transform: scale(1.05); } }
+
+        .puzzle-word {
+            font-size: 7rem;
+            letter-spacing: 10px; 
+            margin-bottom: 0;
+            color: #fff;
+            -webkit-text-stroke: 3px #333; 
+            text-shadow: 4px 4px 0 #333;
+            padding: 20px 40px; 
+            border-radius: 30px; 
+            border: 8px solid transparent;
+            transition: background-color 0.2s, border-color 0.2s, transform 0.1s;
+            text-transform: lowercase;
+        }
+
+        /* Original Game 2 Style */
+        .g2-word {
+            font-size: 8rem; text-transform: lowercase;
+            letter-spacing: 0px; position: absolute; top: 50%; left: 50%;
+            transform: translate(-50%, -50%); z-index: 10; pointer-events: none; 
+            background: rgba(255,255,255,0.3); box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+        }
+
+        .puzzle-word.correct { background-color: #4caf50; border-color: #2e7d32; }
+        .puzzle-word.incorrect { background-color: #f44336; border-color: #c62828; }
+
+        .options-container { 
+            display: flex; 
+            gap: 30px; 
+            position: absolute; 
+            bottom: 40px;
+        }
+
+        .letter-btn {
+            width: 120px;
+            height: 120px;
+            font-size: 5rem;
+            border-radius: 25px;
+            border: 6px solid #fff; 
+            background: #ffcc00; 
+            color: #fff; 
+            cursor: pointer;
+            -webkit-text-stroke: 2px #333; 
+            box-shadow: 0 10px 0 #b38f00; 
+            transition: transform 0.1s, opacity 0.2s;
+            text-transform: lowercase;
+        }
+        #screen-customer .letter-btn { background: var(--p1-color); box-shadow: 0 10px 0 #2b80ff; }
+        #screen-chef .letter-btn { background: var(--p2-color); box-shadow: 0 10px 0 #cc0033; }
+        .letter-btn:active, .letter-btn.pressed { transform: translateY(10px); box-shadow: 0 0px 0 transparent !important; }
+        
+        .floating-options-container {
+            position: absolute; top: 0; left: 0; right: 0; bottom: 0; pointer-events: none;
+        }
+
+        /* Original Game 2 Emoji Button Style */
+        .emoji-btn {
+            position: absolute; 
+            width: 160px;
+            height: 160px;
+            font-size: 7.5rem;
+            background: #fff; border: 6px solid #ffcc00; border-radius: 50%; cursor: pointer;
+            box-shadow: 0 8px 0 #b38f00; display: flex; align-items: center; justify-content: center;
+            transition: background-color 0.2s, border-color 0.2s, transform 0.05s;
+            pointer-events: auto; z-index: 5;
+        }
+        #screen-customer .emoji-btn { border-color: var(--p1-color); box-shadow: 0 8px 0 #2b80ff; }
+        #screen-chef .emoji-btn { border-color: var(--p2-color); box-shadow: 0 8px 0 #cc0033; }
+        .emoji-btn:active, .emoji-btn.pressed { transform: scale(0.8) !important; box-shadow: 0 0px 0 transparent !important; }
+        .disabled { opacity: 0.5; pointer-events: none; }
+
+        /* --- Game 3 UI --- */
+        #g3-chef-ui, #g3-customer-ui { justify-content: start; padding-top: 100px; }
+        .g3-char-pic { width: 180px; height: 180px; border-radius: 50%; border: 8px solid #fff; box-shadow: 0 10px 15px rgba(0,0,0,0.1); margin-bottom: 20px; object-fit: cover; }
+        .g3-char-emoji { font-size: 8rem; display: flex; align-items: center; justify-content: center; background: rgba(255, 255, 255, 0.5); }
+        .g3-customer-speech { font-size: 3.5rem; color: #fff; -webkit-text-stroke: 1.5px #333; text-shadow: 2px 2px 0 #333; text-align: center; margin-bottom: 30px; background: rgba(0,0,0,0.1); padding: 20px 40px; border-radius: 20px; }
+        #g3-blank { border-bottom: 5px dashed #fff; padding: 0 30px; color: #ffcc00; transition: all 0.3s; display: inline-block; min-width: 200px; text-transform: lowercase; }
+        #g3-blank.filled { border-bottom: 5px solid transparent; background: #fff; color: #333; border-radius: 15px; padding: 5px 30px; -webkit-text-stroke: 0; text-shadow: none; }
+        .g3-menu-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; width: 95%; max-width: 500px; }
+        .g3-food-card { background: #fff; border: 5px solid #ffcc00; border-radius: 15px; display: flex; flex-direction: column; align-items: center; padding: 10px; cursor: pointer; transition: transform 0.1s; }
+        .g3-food-card.selected { border-color: #4caf50; background: #e8f5e9; }
+        .g3-emoji { font-size: 3.5rem; } .g3-label { font-size: 1.1rem; font-weight: bold; color: #333; text-transform: lowercase; }
+        .g3-build-area { min-height: 110px; width: 90%; border: 5px dashed #fff; border-radius: 20px; margin-bottom: 40px; display: flex; gap: 15px; padding: 20px; flex-wrap: wrap; justify-content: center; background: rgba(255,255,255,0.2); }
+        .g3-build-area.correct { background: #4caf50; border-color: #2e7d32; }
+        .g3-build-area.incorrect { background: #f44336; border-color: #c62828; }
+        .g3-word-tray { display: flex; gap: 15px; flex-wrap: wrap; justify-content: center; }
+        .g3-word-btn { background: var(--p2-color); border: 4px solid #fff; border-radius: 15px; padding: 15px 30px; font-size: 2.2rem; color: #fff; cursor: pointer; -webkit-text-stroke: 1px #333; box-shadow: 0 8px 0 #b38f00; }
+        #end-screen { display: none; position: absolute; top: 0; left: 0; right: 0; bottom: 0; background: rgba(0,0,0,0.85); z-index: 200; flex-direction: column; align-items: center; justify-content: center; color: #fff; }
+        .winnerText { font-size: 6rem; color: #ffd700; -webkit-text-stroke: 3px #fff; margin-bottom: 30px; text-align: center; }
+    </style>
+</head>
+<body>
+
+    <div id="start-screen">
+        <h1 class="title">What food do you like?<br>What is it made with?</h1>
+        <div class="capybara"><div class="capy-face"><div class="capy-blush left"></div><div class="capy-blush right"></div><div class="capy-eye left"></div><div class="capy-eye right"></div><div class="capy-nose"></div></div></div>
+        <div class="timer-settings">Time: <input type="number" id="timer-input" value="60" min="10" max="300"> sec</div>
+        <div class="menu-buttons">
+            <button class="start-btn" onclick="startGame(1)">Spelling Game</button>
+            <button class="start-btn blue" onclick="startGame(2)">Catch the Food</button>
+            <button class="start-btn green" onclick="startGame(3)">Restaurant</button>
+        </div>
+    </div>
+
+    <div id="game-screen">
+        <button id="home-btn" onclick="goHome()">🏠 Menu</button>
+        <div id="timer-bar">Time: <span id="time-left">60</span></div>
+        <div class="split-container">
+            <div id="screen-chef" class="player-side">
+                <div class="score-box" id="score-box-p2">P2: <span id="score2">0</span></div>
+                <div id="p2-g1-ui" class="game-ui">
+                    <div class="food-display" id="food1">🍞</div><div class="puzzle-word" id="word1">_read</div>
+                    <div class="options-container" id="options1"></div>
+                </div>
+                <div id="p2-g2-ui" class="game-ui" style="display:none;">
+                    <div class="puzzle-word g2-word" id="target-word1">chicken</div><div class="floating-options-container" id="floating-options1"></div>
+                </div>
+                <div id="g3-chef-ui" class="game-ui" style="display:none;">
+                    <div class="g3-char-emoji g3-char-pic">👨‍🍳</div>
+                    <div id="g3-chef-sentence-mode">
+                        <div class="g3-customer-speech" id="g3-chef-q-label" style="background:transparent; border:none;">Build the question!</div>
+                        <div class="g3-build-area" id="g3-build-area"></div><div class="g3-word-tray" id="g3-word-tray"></div>
+                    </div>
+                    <div id="g3-chef-wait-mode" style="display:none; color:white; font-size: 2rem;">Waiting for Customer...</div>
+                </div>
+            </div>
+            <div id="screen-customer" class="player-side">
+                <div class="score-box" id="score-box-p1">P1: <span id="score1">0</span></div>
+                <div id="p1-g1-ui" class="game-ui">
+                    <div class="food-display" id="food2">🍕</div><div class="puzzle-word" id="word2">pizz_</div>
+                    <div class="options-container" id="options2"></div>
+                </div>
+                <div id="p1-g2-ui" class="game-ui" style="display:none;">
+                    <div class="puzzle-word g2-word" id="target-word2">noodles</div><div class="floating-options-container" id="floating-options2"></div>
+                </div>
+                <div id="g3-customer-ui" class="game-ui" style="display:none;">
+                    <div class="g3-char-emoji g3-char-pic">😋</div>
+                    <div class="g3-customer-speech">
+                        <span id="g3-speech-main">I'd like some</span><br><span id="g3-blank">______</span>.
+                    </div>
+                    <div class="g3-menu-grid" id="g3-menu"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div id="end-screen">
+        <div class="winnerText" id="winner-text">Player 1 Wins!</div><button class="start-btn" onclick="goHome()">Main Menu</button>
+    </div>
+
+    <script>
+        const foods = [
+            { word: 'bread', emoji: '🍞' }, { word: 'butter', emoji: '🧈' }, { word: 'sugar', emoji: '🧂' },
+            { word: 'flour', emoji: '🥡' }, { word: 'meat', emoji: '🥩' }, { word: 'vegetable', emoji: '🥦' },
+            { word: 'fish', emoji: '🐟' }, { word: 'tomato', emoji: '🍅' }, { word: 'lettuce', emoji: '🥬' },
+            { word: 'egg', emoji: '🥚' }, { word: 'chocolate', emoji: '🍫' }, { word: 'blueberry', emoji: '🫐' },
+            { word: 'strawberry', emoji: '🍓' }, { word: 'banana', emoji: '🍌' }
+        ];
+
+        const g3Dishes = [
+            { word: 'hamburger', emoji: '🍔', ingredients: ['bread', 'meat', 'tomato'] },
+            { word: 'sushi', emoji: '🍣', ingredients: ['fish', 'sugar', 'egg'] },
+            { word: 'pizza', emoji: '🍕', ingredients: ['flour', 'tomato', 'meat'] },
+            { word: 'tacos', emoji: '🌮', ingredients: ['flour', 'meat', 'lettuce'] },
+            { word: 'banana bread', emoji: '🍞', ingredients: ['banana', 'flour', 'egg'] },
+            { word: 'cookies', emoji: '🍪', ingredients: ['flour', 'sugar', 'chocolate'] },
+            { word: 'bubble milktea', emoji: '🧋', ingredients: ['sugar', 'blueberry', 'banana'] },
+            { word: 'beef noodles', emoji: '🍜', ingredients: ['meat', 'flour', 'vegetable'] }
+        ];
+
+        let score1 = 0; let score2 = 0; let timeLeft = 60; let gameInterval; let currentMode = 1;
+
+        function startGame(mode) {
+            currentMode = mode;
+            let inputTime = parseInt(document.getElementById('timer-input').value);
+            timeLeft = (isNaN(inputTime) || inputTime <= 0) ? 60 : inputTime;
+            document.getElementById('start-screen').style.display = 'none';
+            document.getElementById('game-screen').style.display = 'block';
+            
+            const isG3 = mode === 3;
+            document.getElementById('timer-bar').style.display = isG3 ? 'none' : 'block';
+            document.getElementById('score-box-p1').style.display = isG3 ? 'none' : 'block';
+            document.getElementById('score-box-p2').style.display = isG3 ? 'none' : 'block';
+            
+            document.getElementById('p1-g1-ui').style.display = mode === 1 ? 'flex' : 'none';
+            document.getElementById('p2-g1-ui').style.display = mode === 1 ? 'flex' : 'none';
+            document.getElementById('p1-g2-ui').style.display = mode === 2 ? 'flex' : 'none';
+            document.getElementById('p2-g2-ui').style.display = mode === 2 ? 'flex' : 'none';
+            document.getElementById('g3-chef-ui').style.display = isG3 ? 'flex' : 'none';
+            document.getElementById('g3-customer-ui').style.display = isG3 ? 'flex' : 'none';
+            
+            if (mode === 1) { generateG1(1); generateG1(2); } 
+            else if (mode === 2) { generateG2(1); generateG2(2); }
+            else if (mode === 3) { generateG3(); }
+            
+            if (!isG3) {
+                gameInterval = setInterval(() => {
+                    timeLeft--; document.getElementById('time-left').innerText = timeLeft;
+                    if(timeLeft <= 0) endGame();
+                }, 1000);
+            }
+        }
+
+        // --- GAME 1 (LOWERCASE) ---
+        function generateG1(pNum) {
+            const food = foods[Math.floor(Math.random() * foods.length)];
+            let screen = (pNum === 1) ? document.getElementById('screen-chef') : document.getElementById('screen-customer');
+            let wordEl = screen.querySelector('.puzzle-word');
+            screen.querySelector('.food-display').innerText = food.emoji;
+            const wordArr = food.word.split('');
+            const mIdx = Math.floor(Math.random() * wordArr.length);
+            const correct = wordArr[mIdx];
+            wordArr[mIdx] = '_';
+            wordEl.innerText = wordArr.join('').toLowerCase();
+            wordEl.className = 'puzzle-word';
+
+            let options = [correct];
+            while(options.length < 3) {
+                let r = "abcdefghijklmnopqrstuvwxyz"[Math.floor(Math.random()*26)];
+                if(!options.includes(r)) options.push(r);
+            }
+            options.sort(() => Math.random() - 0.5);
+
+            let container = screen.querySelector('.options-container');
+            container.innerHTML = ''; let locked = false;
+            options.forEach(l => {
+                let btn = document.createElement('button'); btn.className = 'letter-btn'; btn.innerText = l.toLowerCase();
+                btn.onclick = () => {
+                    if(locked) return; locked = true;
+                    let guessed = food.word.split(''); guessed[mIdx] = l;
+                    wordEl.innerText = guessed.join('').toLowerCase();
+                    if(l === correct) { if(pNum===1) score2++; else score1++; wordEl.classList.add('correct'); }
+                    else { if(pNum===1) score2--; else score1--; wordEl.classList.add('incorrect'); shake(wordEl); }
+                    updateScore(pNum); setTimeout(() => generateG1(pNum), 1200);
+                };
+                container.appendChild(btn);
+            });
+        }
+
+        // --- ORIGINAL GAME 2 LOGIC RESTORED ---
+        let g2Physics = { 1: [], 2: [] }; let g2AnimFrames = { 1: null, 2: null };
+        function generateG2(pNum) {
+            const currentFood = foods[Math.floor(Math.random() * foods.length)];
+            let currentDomesticScreen = (pNum === 1) ? document.getElementById('screen-chef') : document.getElementById('screen-customer');
+            let wordEl = currentDomesticScreen.querySelector('.puzzle-word.g2-word');
+            let container = currentDomesticScreen.querySelector('.floating-options-container');
+
+            wordEl.innerText = currentFood.word;
+            wordEl.className = 'puzzle-word g2-word'; 
+            wordEl.style.transform = 'translate(-50%, -50%)';
+
+            let emojiOptions = [currentFood.emoji];
+            while(emojiOptions.length < 5) {
+                let randEmoji = foods[Math.floor(Math.random() * foods.length)].emoji;
+                if(!emojiOptions.includes(randEmoji)) emojiOptions.push(randEmoji);
+            }
+            emojiOptions.sort(() => Math.random() - 0.5);
+
+            container.innerHTML = ''; 
+            if(g2AnimFrames[pNum]) cancelAnimationFrame(g2AnimFrames[pNum]);
+            g2Physics[pNum] = [];
+
+            let isLocked = false;
+            let btnSize = 160;
+            let maxX = (window.innerWidth / 2) - btnSize;
+            let maxY = window.innerHeight - btnSize;
+
+            emojiOptions.forEach(emoji => {
+                let btn = document.createElement('button');
+                btn.className = 'emoji-btn'; btn.innerText = emoji;
+                let startX = Math.random() * maxX;
+                let startY = Math.random() * (maxY - 100) + 100;
+                btn.style.left = startX + 'px'; btn.style.top = startY + 'px';
+
+                let speedX = (Math.random() * 6 + 4) * (Math.random() > 0.5 ? 1 : -1);
+                let speedY = (Math.random() * 6 + 4) * (Math.random() > 0.5 ? 1 : -1);
+
+                g2Physics[pNum].push({ el: btn, x: startX, y: startY, dx: speedX, dy: speedY });
+                
+                btn.onclick = () => {
+                    if (isLocked) return; isLocked = true;
+                    handleAnswerG2(pNum, emoji, currentFood.emoji, wordEl, container, btn);
+                };
+                container.appendChild(btn);
+            });
+
+            function bounceLoop() {
+                maxX = container.clientWidth - btnSize; maxY = container.clientHeight - btnSize;
+                g2Physics[pNum].forEach(p => {
+                    p.x += p.dx; p.y += p.dy;
+                    if (p.x <= 0 || p.x >= maxX) p.dx *= -1;
+                    if (p.y <= 100 || p.y >= maxY) p.dy *= -1;
+                    p.el.style.left = p.x + 'px'; p.el.style.top = p.y + 'px';
+                });
+                g2AnimFrames[pNum] = requestAnimationFrame(bounceLoop);
+            }
+            bounceLoop();
+        }
+
+        function handleAnswerG2(pNum, selected, correct, wordEl, container, clickedBtn) {
+            cancelAnimationFrame(g2AnimFrames[pNum]);
+            Array.from(container.children).forEach(child => child.classList.add('disabled'));
+            if(selected === correct) {
+                if(pNum === 1) score2++; else score1++;
+                wordEl.classList.add('correct');
+                clickedBtn.style.backgroundColor = '#4caf50';
+            } else {
+                if(pNum === 1) score2--; else score1--;
+                wordEl.classList.add('incorrect');
+                clickedBtn.style.backgroundColor = '#f44336';
+                shakeElementG2Center(wordEl);
+            }
+            updateScore(pNum); setTimeout(() => generateG2(pNum), 1500);
+        }
+
+        function shakeElementG2Center(el) {
+            el.style.transform = "translate(calc(-50% + 10px), -50%)";
+            setTimeout(() => {
+                el.style.transform = "translate(calc(-50% - 10px), -50%)";
+                setTimeout(() => el.style.transform = "translate(-50%, -50%)", 100);
+            }, 100);
+        }
+
+        // --- GAME 3 FLOW ---
+        let g3P = 1, g3O = null, g3S = [], g3C = 0;
+        function generateG3() {
+            g3P = 1; g3O = null; g3C = 0;
+            document.getElementById('g3-speech-main').innerText = "What food do you like?";
+            document.getElementById('g3-blank').innerText = '______'; document.getElementById('g3-blank').classList.remove('filled');
+            document.getElementById('g3-chef-sentence-mode').style.display = 'flex';
+            document.getElementById('g3-chef-wait-mode').style.display = 'none';
+            drawG3Grid(false, g3Dishes); buildSentence(1);
+        }
+
+        function buildSentence(step) {
+            let target = step === 1 ? "What food do you like ?" : "What is it made with ?";
+            g3S = target.split(' ');
+            let tray = document.getElementById('g3-word-tray'); let build = document.getElementById('g3-build-area');
+            tray.innerHTML = ''; build.innerHTML = '';
+            [...g3S].sort(()=>Math.random()-0.5).forEach(w => {
+                let b = document.createElement('button'); b.className = 'g3-word-btn'; b.innerText = w;
+                b.onclick = () => { if(b.parentElement === tray) build.appendChild(b); else tray.appendChild(b); checkG3S(); };
+                tray.appendChild(b);
+            });
+        }
+
+        function checkG3S() {
+            let build = document.getElementById('g3-build-area');
+            let cur = Array.from(build.children).map(b => b.innerText);
+            if(cur.length === g3S.length) {
+                if(cur.join(' ') === g3S.join(' ')) {
+                    build.classList.add('correct');
+                    setTimeout(() => {
+                        build.classList.remove('correct');
+                        document.getElementById('g3-chef-sentence-mode').style.display = 'none';
+                        document.getElementById('g3-chef-wait-mode').style.display = 'block';
+                        if(g3P === 1) { g3P = 2; drawG3Grid(true, g3Dishes); }
+                        else { g3P = 4; drawG3Grid(true, foods); }
+                    }, 800);
+                } else { build.classList.add('incorrect'); shake(build); setTimeout(()=> {build.classList.remove('incorrect'); buildSentence(g3P===1?1:2);}, 600); }
+            }
+        }
+
+        function drawG3Grid(active, items) {
+            let menu = document.getElementById('g3-menu'); menu.innerHTML = '';
+            menu.style.opacity = active ? '1' : '0.5'; menu.style.pointerEvents = active ? 'auto' : 'none';
+            items.forEach(item => {
+                let card = document.createElement('div'); card.className = 'g3-food-card';
+                card.innerHTML = `<div class="g3-emoji">${item.emoji}</div><div class="g3-label">${item.word}</div>`;
+                card.onclick = () => {
+                    if(g3P === 2) {
+                        g3O = item; g3P = 3; card.classList.add('selected');
+                        document.getElementById('g3-blank').innerText = item.word; document.getElementById('g3-blank').classList.add('filled');
+                        document.getElementById('g3-speech-main').innerText = "I like";
+                        setTimeout(() => {
+                            document.getElementById('g3-speech-main').innerText = "What is it made with?";
+                            document.getElementById('g3-blank').innerText = '______'; document.getElementById('g3-blank').classList.remove('filled');
+                            document.getElementById('g3-chef-sentence-mode').style.display = 'flex';
+                            document.getElementById('g3-chef-wait-mode').style.display = 'none';
+                            drawG3Grid(false, foods); buildSentence(2);
+                        }, 1200);
+                    } else if(g3P === 4) {
+                        if(g3O.ingredients.includes(item.word)) {
+                            card.classList.add('selected'); g3C++;
+                            if(g3C >= 3) { document.getElementById('g3-speech-main').innerText = "Yummy!"; setTimeout(generateG3, 2000); }
+                        } else { shake(card); }
+                    }
+                };
+                menu.appendChild(card);
+            });
+        }
+
+        function updateScore(pNum) {
+            if(pNum===1) document.getElementById('score2').innerText = score2;
+            else document.getElementById('score1').innerText = score1;
+        }
+        function shake(el) { el.style.transform = "translateX(8px)"; setTimeout(()=> {el.style.transform="translateX(-8px)"; setTimeout(()=>el.style.transform="none", 80)}, 80); }
+        function goHome() { clearInterval(gameInterval); document.getElementById('game-screen').style.display='none'; document.getElementById('end-screen').style.display='none'; document.getElementById('start-screen').style.display='flex'; }
+        function endGame() { document.getElementById('game-screen').style.display='none'; document.getElementById('end-screen').style.display='flex'; let win = score1>score2?"Player 1 Wins!":(score2>score1?"Player 2 Wins!":"Tie!"); document.getElementById('winner-text').innerText=win; }
+    </script>
+</body>
+</html>
